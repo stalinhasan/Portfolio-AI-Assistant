@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rashedul Hasan Stalin – AI Portfolio Assistant</title>
+  <meta name="description" content="Chat with an AI that introduces Stalin Hasan’s product leadership, projects, skills, and impact." />
+  <style>
+    :root{
+      --bg: #081226;        /* deep navy */
+      --panel: #0b1833;     /* card */
+      --panel-2:#0a1429;    
+      --text: #eaf1ff;      /* primary text */
+      --muted:#9bb1d1;
+      --brand:#3b82f6;      /* blue */
+      --brand-2:#0ea5e9;    /* cyan */
+      --chip:#0e1b33;
+      --accent:#f59e0b;     /* amber */
+      --danger:#ef4444;
+      --ok:#10b981;
+      --ring: rgba(59,130,246,.35);
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:var(--sans); background:linear-gradient(120deg,#0b0f14 0%,#0c121a 50%,#0b0f14 100%);
+      color:var(--text); display:flex; flex-direction:column; gap:16px;
+    }
+    header{
+      position:sticky; top:0; z-index:5; backdrop-filter:saturate(140%) blur(10px);
+      background:linear-gradient(180deg, rgba(12,18,26,.9), rgba(12,18,26,.5));
+      border-bottom:1px solid rgba(96,165,250,.15); box-shadow:var(--shadow);
+    }
+    .wrap{max-width:1200px; margin:0 auto; padding:16px}
+    .head{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .id{
+      display:flex; align-items:center; gap:14px;
+    }
+    .avatar{width:48px; height:48px; border-radius:14px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); display:grid; place-items:center; font-weight:800; color:#07131e; box-shadow:var(--shadow)}
+    .title h1{font-size:18px; margin:0}
+    .title p{margin:0; color:var(--muted); font-size:12px}
+    .badges{display:flex; gap:8px; flex-wrap:wrap}
+    .badge{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background:rgba(96,165,250,.12); border:1px solid rgba(96,165,250,.25); font-size:12px}
+    .badge .dot{width:8px; height:8px; border-radius:999px; background:var(--brand)}
+
+    main{flex:1}
+    .grid{
+      display:grid; grid-template-columns: 1.3fr .9fr; gap:16px; align-items:stretch;
+    }
+    @media (max-width: 980px){ .grid{ grid-template-columns: 1fr; } }
+
+    .card{ background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid rgba(255,255,255,.06); border-radius:16px; box-shadow:var(--shadow) }
+    .card .section-title{font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted)}
+
+    /* Chat */
+    .chat{ display:flex; flex-direction:column; height:min(72vh, 760px) }
+    .chat-body{ flex:1; overflow:auto; padding:18px; display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth }
+    .msg{ display:flex; gap:12px; max-width: 92%; }
+    .msg.ai{ align-self:flex-start }
+    .msg.me{ align-self:flex-end; flex-direction:row-reverse }
+    .bubble{ padding:12px 14px; border-radius:14px; line-height:1.5; box-shadow:var(--shadow); border:1px solid rgba(255,255,255,.06) }
+    .ai .bubble{ background:rgba(96,165,250,.1); }
+    .me .bubble{ background:rgba(52,211,153,.08); }
+    .meta{ font-size:11px; color:var(--muted); margin-top:6px }
+    .typing{ display:inline-grid; grid-auto-flow:column; gap:6px; align-items:center }
+    .dot{ width:6px; height:6px; border-radius:999px; background:rgba(255,255,255,.35); animation:blink 1s infinite ease-in-out }
+    .dot:nth-child(2){ animation-delay:.15s } .dot:nth-child(3){ animation-delay:.3s }
+    @keyframes blink{ 0%, 60%, 100%{ opacity:.25 } 30%{ opacity:.95 }}
+
+    .chat-footer{ border-top:1px solid rgba(255,255,255,.06); display:flex; flex-direction:column; gap:10px; padding:12px }
+    .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+    .chip{ user-select:none; background:var(--chip); color:var(--text); padding:6px 10px; font-size:12px; border:1px solid rgba(255,255,255,.06); border-radius:999px; cursor:pointer; transition:.2s transform, .2s background }
+    .chip:hover{ transform:translateY(-1px); background:#162130 }
+    .input-row{ display:flex; gap:8px }
+    input, textarea, select, button{
+      font: inherit; color:var(--text); background:#0e151d; border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:12px 12px; outline:none; width:100%; transition:border-color .2s, box-shadow .2s
+    }
+    input:focus, textarea:focus, select:focus{ border-color:var(--brand); box-shadow:0 0 0 4px var(--ring) }
+    button{
+      width:auto; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#062035; border:none; font-weight:700; cursor:pointer
+    }
+    .small{ font-size:12px }
+
+    /* Right Column */
+    .panel{ padding:16px; display:flex; flex-direction:column; gap:14px }
+    .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:8px }
+
+    .resume-btn, .btn{ display:inline-flex; gap:8px; align-items:center; padding:10px 14px; border-radius:12px; background:linear-gradient(135deg,var(--brand),var(--brand-2)); border:1px solid rgba(255,255,255,.12); text-decoration:none; color:#061024; font-weight:700; box-shadow:var(--shadow); }
+    .btn-secondary{ background:rgba(255,255,255,.06); color:var(--text); border-color: rgba(255,255,255,.16); }
+    .btn-ghost{ background:transparent; color:var(--text); border-color: rgba(255,255,255,.12); }
+    .resume-btn:hover,.btn:hover{ transform:translateY(-1px) scale(1.01) }
+    .resume-btn:active,.btn:active{ transform:translateY(0) scale(.995) }
+
+    /* Highlights */
+    .timeline{ display:flex; flex-direction:column; gap:6px }
+    .t-item{ display:flex; gap:10px; align-items:flex-start }
+    .t-dot{ width:10px; height:10px; border-radius:999px; background:var(--brand); margin-top:7px }
+    .t-card{ background:#0d151d; border:1px solid rgba(255,255,255,.06); border-radius:10px; padding:10px; flex:1 }
+
+    .bars{ display:grid; gap:8px }
+    .bar{ background:#0e151c; border:1px solid rgba(255,255,255,.06); border-radius:10px; overflow:hidden }
+    .bar > div{ height:12px; background:linear-gradient(90deg,var(--brand),var(--brand-2)); }
+    .bar-label{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin:4px 2px 6px 2px }
+
+    .footer-note{ color:var(--muted); font-size:11px; text-align:center; padding:10px }
+    /* Recommendations */
+    .recs{ display:flex; flex-direction:column; gap:10px }
+    .rec{ background:#0d151f; border:1px solid rgba(255,255,255,.07); border-radius:12px; padding:12px; box-shadow:var(--shadow) }
+    .rec h4{ margin:0 0 6px 0; font-size:14px }
+    .rec p{ margin:0; color:var(--text); line-height:1.5 }
+    .rec .who{ color:var(--muted); font-size:12px; margin-top:6px }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <div class="id">
+        <div class="avatar" aria-hidden="true">SH</div>
+        <div class="title">
+          <h1>Rashedul Hasan Stalin</h1>
+          <p>Product Leader • IoT/AI • Fintech • Telecom • Data‑Driven UX</p>
+          <div class="badges" aria-label="Credibility signals">
+            <div class="badge" title="Certified Scrum Product Owner">🧭 CSPO</div>
+            <div class="badge" title="Dean’s Scholarship (Queen’s MDPM)">🏅 Dean’s Scholarship</div>
+            <div class="badge" title="Axiata Champion 2014">🏆 Axiata Champion</div>
+            <div class="badge" title="Asian Technology Excellence Awards ’22">🌏 Tech Excellence ’22</div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <div class="actions">
+        <!-- Replace href with your hosted resume file path -->
+        <a class="resume-btn" id="resumeBtn" href="Stalin_Hasan_Product_Resume.pdf" download>
+          <span aria-hidden>⬇️</span> Download Résumé
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Passion Banner -->
+  <section class="wrap banner card" aria-label="Passion banner" style="padding:18px; margin-top:10px">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap">
+      <div>
+        <h2 style="margin:0 0 6px 0; font-size:22px">Building lovable, compliant, data‑driven products.</h2>
+        <p style="margin:0; color:var(--muted)">Focus areas: AI, UX, Product Management, Open Banking, IoT Telemetry, Analytics.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap">
+        <span class="chip" title="Artificial Intelligence">🤖 AI</span>
+        <span class="chip" title="User Experience">🎯 UX</span>
+        <span class="chip" title="Product Management">📈 Product</span>
+        <span class="chip" title="Open Banking & Compliance">🔐 Open Banking</span>
+        <span class="chip" title="IoT & Telemetry">🛰️ IoT</span>
+        <span class="chip" title="Analytics & Experimentation">📊 Analytics</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="grid">
+      <!-- Chat Column -->
+      <section class="card chat" aria-label="Chat panel">
+        <div class="chat-body" id="chat">
+          <!-- Seed assistant greeting -->
+        </div>
+        <div class="chat-footer">
+          <div class="chips" id="chips" aria-label="Suggested questions"></div>
+          <div class="input-row">
+            <input id="q" type="text" placeholder="Ask about roles, projects, metrics, awards…" aria-label="Type your question" />
+            <button id="ask">Send</button>
+          </div>
+          <div class="small" style="color:var(--muted)">Pro tip: Use the panel on the right to tailor answers for an industry or specific company.</div>
+        </div>
+      </section>
+
+      <!-- Personalization / Highlights Column -->
+      <aside class="card panel" aria-label="Personalization and Highlights">
+        <div>
+          <div class="section-title">Personalization</div>
+          <div class="grid2">
+            <label>
+              <div class="small" style="color:var(--muted)">Target company type</div>
+              <select id="companyType">
+                <option value="general" selected>— Not specified —</option>
+                <option value="fintech">Fintech / Banking</option>
+                <option value="iot">IoT / Hardware + Analytics</option>
+                <option value="telecom">Telecom / Connectivity</option>
+                <option value="saas">SaaS / Platforms</option>
+              </select>
+            </label>
+            <label>
+              <div class="small" style="color:var(--muted)">Company names (comma‑separated)</div>
+              <input id="companies" type="text" placeholder="e.g., BMO, BinSentry, Telenor" />
+            </label>
+          </div>
+          <label>
+            <div class="small" style="color:var(--muted)">Paste part of a job description (optional)</div>
+            <textarea id="jd" rows="3" placeholder="Paste key bullets or requirements"></textarea>
+          </label>
+          <label>
+            <div class="small" style="color:var(--muted)">Paste up to 5 LinkedIn recommendations (one per line, format: Name | Title, Company | Quote)</div>
+            <textarea id="recsInput" rows="3" placeholder="e.g., Jane Doe | VP Product, Acme | “Stalin blends data, UX, and delivery to ship outcomes.”"></textarea>
+          </label>
+        </div>
+
+        <div>
+          <div class="section-title">Visual Highlights</div>
+          <div class="timeline" id="timeline" aria-label="Career timeline"></div>
+          <div style="margin-top:10px">
+            <div class="bars">
+              <div class="bar-label"><span>Adoption lift (selected launches)</span><span id="metric1">35%</span></div>
+              <div class="bar" aria-hidden><div id="bar1" style="width:35%"></div></div>
+              <div class="bar-label"><span>Drop‑off reduction</span><span id="metric2">42%</span></div>
+              <div class="bar" aria-hidden><div id="bar2" style="width:42%"></div></div>
+              <div class="bar-label"><span>MAU transaction ratio</span><span id="metric3">48%</span></div>
+              <div class="bar" aria-hidden><div id="bar3" style="width:48%"></div></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="section-title">Recommendations</div>
+            <div style="display:flex; gap:8px; align-items:center; margin:6px 0 4px 0">
+              <button class="btn btn-secondary" id="pasteRecsBtn" type="button">Paste from Clipboard</button>
+              <span class="small" style="color:var(--muted)">Copy your LinkedIn recommendation text and click “Paste from Clipboard”.</span>
+            </div>
+            <div id="recs" class="recs" aria-label="Recommendations list"></div>
+          </div>
+
+        <div class="small footer-note">Built with ❤️ for recruiters & teams. Answers blend STAR stories with hard metrics.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // -------------------- Knowledge Base (derived from résumé) --------------------
+    // Note: Replace or expand as you iterate. Content grounded in user’s resume.
+    const KB = {
+      overview: `I’m a product leader with 14+ years across IoT, fintech/banking and telecom. I build data-driven products, orchestrate cross-functional squads, and ship globally. Career highlights include Asia’s first open banking super app, a regulatory-compliant open banking prototype for BMO in Canada, and IoT telemetry products for agricultural supply chains. Impact: platforms touching 100M+ users with >$20B revenue influence.`,
+
+      roles: {
+        general: {
+          title: "Target roles & why",
+          body: `I’m targeting Product Manager / Product Owner and Product Strategy roles. I enjoy 0→1 discovery as much as 1→N scaling, and I thrive where user value, data signals, and technical feasibility intersect. I’m particularly strong in analytics-informed UX and in translating regulatory or technical constraints into elegant, simple experiences.`,
+          followUps: [
+            "Want the fintech version?",
+            "Curious how I prioritize a roadmap under constraints?",
+            "Should I map my skills to your JD bullets?"
+          ]
+        },
+        fintech: {
+          title: "Why I’m a fit for fintech",
+          body: `**Situation:** Major banks needed compliant, intuitive open banking experiences in Canada & Asia. **Task:** Design and prove a secure, low‑friction UX while aligning with risk, security, and data‑sharing standards. **Action:** Led squads to prototype and iterate onboarding flows; instrumented GA4/Power BI/Clarity for funnel visibility; ran usability studies (50+ participants). **Result:** ~30% reduction in onboarding friction, improved funnel analytics, and a clearer open banking roadmap. Built South Asia’s first open banking super app with lifestyle features, growing digital adoption by 35% and revenue by ~20%.`,
+          followUps: ["Hear the BMO case study?", "What about super app scale?", "How do I handle compliance debates?"]
+        },
+        iot: {
+          title: "Why I’m a fit for IoT/AI",
+          body: `**Situation:** Ag‑tech customers needed reliable telemetry from feed‑bin sensors to optimize fills and prevent outages. **Task:** Own IoT+AI product portfolio, craft narratives, and drive adoption. **Action:** Shipped user stories, ran research with mills/customers, and turned GA4 + Tableau insights into roadmap decisions. **Result:** Clear ROI via retention and operational gains; a product narrative that resonates with both plant ops and exec layers.`,
+          followUps: ["How do I translate sensor data into UX?", "What KPIs do I track in IoT?"]
+        },
+        telecom: {
+          title: "Telecom scale & launches",
+          body: `**Situation:** Competing on digital channels and devices with price pressure. **Task:** Grow adoption, loyalty, and device sales while managing risk. **Action:** Led segmentation, A/B tests, and portfolio pricing; optimized dev schedules and launch ops. **Result:** +40% channel adoption, +20% productivity, and +20% revenue growth through analytics‑informed pricing.`,
+          followUps: ["Want the segmented pricing story?", "How did we coordinate across markets?"]
+        }
+      },
+
+      projects: [
+        {
+          key: "bmo",
+          title: "BMO Open Banking Prototype – Canada",
+          story: `**Challenge:** Balance UX simplicity with bank‑grade security in an evolving regulatory context. **Action:** Served as Product Strategist & Scrum lead; integrated GA4, Power BI, and Clarity; partnered with risk/compliance; ran tests with 50+ users. **Result:** ~30% less onboarding friction, enhanced funnel visibility, informed the open banking roadmap.`
+        },
+        {
+          key: "astha",
+          title: "Astha – South Asia’s first Open Banking Super App",
+          story: `**Challenge:** Aggregate banking + lifestyle (OTT, music, travel, learning) under compliance. **Action:** Owned digital business & payments portfolio (USD $6B+ annual P&L); built retention & loyalty; instrumented GA4/Clarity/Tableau. **Result:** 48% transactional MAU ratio; 35% higher adoption; ~20% revenue uplift.`
+        },
+        {
+          key: "dmp",
+          title: "Growth UI & Personalization – DMP Consulting",
+          story: `**Challenge:** Early drop‑off in onboarding with low first‑week activation. **Action:** Led feature rollout, change management, and heat‑map driven UX optimization. **Result:** 25% onboarding lift and 42% drop‑off reduction in 6 months.`
+        },
+        {
+          key: "grameenphone",
+          title: "Digital Channel & Device Growth – Telenor/Grameenphone",
+          story: `**Challenge:** Improve device and digital channel performance at national scale. **Action:** Segmentation, A/B tests, and analytics (Power BI, Tableau); workforce optimization for dev squads. **Result:** +40% channel adoption and +20% productivity; +20% revenue impact via pricing insights.`
+        },
+        {
+          key: "axiata",
+          title: "Pricing at Scale – Robi Axiata",
+          story: `**Challenge:** Manage a USD $10B pricing portfolio, curb churn, and launch profitably. **Action:** Conjoint with AT Kearney/BCG; agile pricing experiments; CX segmentation. **Result:** Churn reduction from 19%→11%; 150% target over‑achievement (2011–2014).`
+        }
+      ],
+
+      skills: `Product strategy & roadmaps • Analytics (GA4, Clarity, Tableau, Power BI) • UX research & prototyping (Figma, Miro) • Agile/Scrum (Jira) • Pricing & monetization • Experimentation • Stakeholder alignment (risk, security, compliance) • Go‑to‑market • P&L & ROI modeling`,
+
+      education: `Queen’s University – Master of Digital Product Management, Dean’s Scholarship.
+North South University – MBA.
+East West University – BBA. Certifications: CSPO (Scrum Alliance).`,
+
+      awards: `Axiata Champion (2014). Asian Technology Excellence Awards ’22 (Best Digital Bank in Asia). South Asian Business Excellence Awards ’22 (Best Digital & Telecom Solution).`,
+
+      volunteer: `Founder, Bangladesh Debating Council – trained national teams for WSDC; mentor for PMs and junior product practitioners.`,
+
+      international: `Work across Canada, Bangladesh, Singapore, China, Norway, Malaysia, and India – leading launches, localization, and compliance alignment.`,
+
+      personal: `Authentic, team‑first leadership; balances high‑stakes delivery with family and mentorship.`
+    };
+
+    // Seed suggested questions
+    const SUGGESTED = [
+      "What roles are you targeting?",
+      "Tell me about a project you’re most proud of.",
+      "What skills set you apart?",
+      "Why would you be a good fit for a fintech company?",
+      "How do you measure success in your projects?",
+      "What challenges have you solved in cross‑functional teams?",
+      "How have you balanced innovation with regulatory requirements?",
+      "What awards or recognitions have you earned?",
+      "Tell me about your international work experience.",
+      "How have you contributed to mentoring or leadership outside of work?"
+    ];
+
+    // Timeline data
+    const TIMELINE = [
+      { when:"2025—Now", where:"BinSentry (Canada)", what:"Product Manager – IoT/AI feed‑bin sensors; analytics‑driven roadmap" },
+      { when:"2023—2024", where:"BMO Capstone (Canada)", what:"Product Strategist & Scrum master for open banking prototype" },
+      { when:"2023—2024", where:"DMP Consulting (Canada)", what:"Senior Digital Consultant; +25% onboarding, −42% drop‑off" },
+      { when:"2021—2023", where:"BRAC Bank / Alipay", what:"Head of Digital Business & Payments; super app; 48% transactional MAU" },
+      { when:"2016—2021", where:"Telenor / Grameenphone", what:"GM – IoT, digital, rewards; +40% adoption; +20% productivity" },
+      { when:"2009—2016", where:"Robi Axiata", what:"GM – Product & Pricing; $10B portfolio; churn 19%→11%" }
+    ];
+
+    // -------------------- UI helpers --------------------
+    const chat = document.getElementById('chat');
+    const q = document.getElementById('q');
+    const ask = document.getElementById('ask');
+    const chipsEl = document.getElementById('chips');
+
+    function el(tag, attrs={}, ...children){
+      const n = document.createElement(tag);
+      Object.entries(attrs).forEach(([k,v])=>{
+        if(k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+        else if(k === 'html') n.innerHTML = v;
+        else n.setAttribute(k, v);
+      });
+      children.flat().forEach(c=> n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+      return n;
+    }
+
+    function addMsg(role, html){
+      const m = el('div', {class:`msg ${role}`},
+        el('div', {class:'bubble', html}),
+      );
+      chat.appendChild(m);
+      chat.scrollTop = chat.scrollHeight;
+      return m;
+    }
+    function typing(){
+      const m = el('div', {class:'msg ai'},
+        el('div', {class:'bubble'},
+          el('span', {class:'typing'}, el('span',{class:'dot'}), el('span',{class:'dot'}), el('span',{class:'dot'}))
+        )
+      );
+      chat.appendChild(m); chat.scrollTop = chat.scrollHeight; return m;
+    }
+    function replaceTyping(node, html){ node.querySelector('.bubble').innerHTML = html; }
+
+    // Chips
+    SUGGESTED.forEach(text=>{
+      const c = el('button', {class:'chip', onClick:()=> { q.value = text; ask.click(); }}, text);
+      chipsEl.appendChild(c);
+    });
+
+    // Timeline render
+    const tl = document.getElementById('timeline');
+    TIMELINE.forEach(item=>{
+      tl.appendChild(el('div',{class:'t-item'},
+        el('div',{class:'t-dot'}),
+        el('div',{class:'t-card'},
+          el('div',{style:'font-weight:600'}, `${item.when} · ${item.where}`),
+          el('div',{}, item.what)
+        )
+      ));
+    });
+
+    // Metric bars animate on load
+    function animateBars(){["bar1","bar2","bar3"].forEach((id,i)=>{
+      const node = document.getElementById(id); const target = parseInt(node.style.width);
+      node.style.width = '0%'; setTimeout(()=> node.style.width = target + '%', 200 + i*200);
+    });}
+    animateBars();
+
+    // -------------------- Answer generation --------------------
+    function currentContext(){
+      const type = (document.getElementById('companyType').value||'general').toLowerCase();
+      const companies = (document.getElementById('companies').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+      const jd = (document.getElementById('jd').value||'').toLowerCase();
+      return { type, companies, jd };
+    }
+
+    function tailor(answer, ctx){
+      // Light tailoring: emphasize relevant vertical & echo company names/JD keywords
+      let tail = "";
+      if(ctx.type === 'fintech') tail += `\n\n**Fintech lens:** I’ve shipped compliant open banking experiences and payments portfolios with measurable funnel lift.`;
+      if(ctx.type === 'iot') tail += `\n\n**IoT/AI lens:** I turn sensor telemetry into decisions through instrumentation (GA4/Tableau) and actionable roadmaps.`;
+      if(ctx.type === 'telecom') tail += `\n\n**Telecom lens:** I’ve grown digital channels and devices at national scale with pricing and segmentation.`;
+      if(ctx.type === 'saas') tail += `\n\n**SaaS lens:** Strong PLG instincts—experimentation, activation, retention, and data‑informed monetization.`;
+      if(ctx.companies?.length){ tail += `\n\n**Teams I’m excited about:** ${ctx.companies.join(', ')}.` }
+      if(ctx.jd){ tail += `\n\n**JD alignment:** I’ve highlighted overlaps with your requirements (e.g., ${ctx.jd.split(/[,.;\n]/).slice(0,3).map(s=>s.trim()).filter(Boolean).join('; ')}).`; }
+      return answer + tail;
+    }
+
+    function classify(q){
+      const s = q.toLowerCase();
+      const has = (...k)=> k.some(x=> s.includes(x));
+      if(has('role','roles','target','position','job')) return 'roles';
+      if(has('project','proud','case','launch','prototype','open banking','astha','binsentry','grameenphone','axiata')) return 'project';
+      if(has('skill','skills','experience','stack','tools')) return 'skills';
+      if(has('fit','why','company type','culture','why would you be a good fit')) return 'fit';
+      if(has('measure','metric','kpi','success','roi','impact')) return 'metrics';
+      if(has('cross','stakeholder','challenge','conflict')) return 'xfn';
+      if(has('regulatory','compliance','privacy','risk')) return 'regulatory';
+      if(has('award','recognition','prize')) return 'awards';
+      if(has('international','global','localization','countries')) return 'intl';
+      if(has('mentor','mentoring','leadership','debating','volunteer')) return 'volunteer';
+      if(has('education','certification','degree','scholarship')) return 'education';
+      return 'overview';
+    }
+
+    function answerFor(cls, s){
+      const ctx = currentContext();
+      let ans = '';
+      switch(cls){
+        case 'roles': {
+          const base = KB.roles[ctx.type] || KB.roles.general;
+          ans = `**${base.title}**\n\n${base.body}`; break;
+        }
+        case 'project': {
+          let pick = KB.projects[0];
+          if(s.toLowerCase().includes('astha')) pick = KB.projects.find(p=>p.key==='astha');
+          else if(s.toLowerCase().includes('bmo')||s.toLowerCase().includes('open banking')) pick = KB.projects.find(p=>p.key==='bmo');
+          else if(s.toLowerCase().includes('dmp')) pick = KB.projects.find(p=>p.key==='dmp');
+          else if(s.toLowerCase().includes('grameen')) pick = KB.projects.find(p=>p.key==='grameenphone');
+          else if(s.toLowerCase().includes('axiata')) pick = KB.projects.find(p=>p.key==='axiata');
+          ans = `**${pick.title}**\n\n${pick.story}\n\nWould you like to hear about another launch in telecom or fintech?`;
+          break;
+        }
+        case 'skills': ans = `**Skills & toolset**\n\n${KB.skills}`; break;
+        case 'fit': ans = `**Why I’m a strong fit**\n\nI align user value with business goals and technical constraints. I lead with data, prototype fast, and de‑risk launches by partnering early with risk/security/engineering. I’m comfortable owning P&L and modeling ROI, and I can map my background directly to your JD.`; break;
+        case 'metrics': ans = `**Measuring success**\n\nI track adoption, activation, retention, and revenue, instrumented via GA4/Clarity/Tableau/Power BI. Examples: 25% onboarding lift & 42% drop‑off reduction (6 months), 48% transactional MAU ratio on a super app, +40% channel adoption in telecom, churn cut 19%→11% via pricing.`; break;
+        case 'xfn': ans = `**Cross‑functional problem‑solving**\n\nI run tight rituals (standups, demos, decision logs) and make risk/security/design partners from day one. When priorities clash, I bring quantitative evidence (funnel, AB tests) and user clips to converge; when we still disagree, I time‑box experiments and ship the smallest test that can change our minds.`; break;
+        case 'regulatory': ans = `**Innovation × Compliance**\n\nOpen banking taught me to translate policy into UX. I co‑create with compliance—data‑minimization, clear consent, and auditable logs—so teams can move fast within guardrails.`; break;
+        case 'awards': ans = `**Awards & recognition**\n\n${KB.awards}`; break;
+        case 'intl': ans = `**International experience**\n\n${KB.international}`; break;
+        case 'volunteer': ans = `**Leadership & mentoring**\n\n${KB.volunteer}`; break;
+        case 'education': ans = `**Education & certifications**\n\n${KB.education}`; break;
+        default: ans = `**Hi—great to meet you!**\n\n${KB.overview}`;
+      }
+      return tailor(ans, ctx);
+    }
+
+    function followUpsFor(cls){
+      const ctx = currentContext();
+      if(cls==='roles') return (KB.roles[ctx.type]?.followUps) || KB.roles.general.followUps;
+      if(cls==='project') return ["Want the data behind the results?", "Hear about pricing at Axiata?", "See how we cut drop‑off by 42%?"]; 
+      if(cls==='skills') return ["Map these to your JD?","Go deeper on analytics?","Want a UX research example?"];
+      if(cls==='fit') return ["Shall I tailor this for your company?","Want a 30‑60‑90 plan sketch?"];
+      if(cls==='metrics') return ["Which KPI matters most to you?","Want to see a quick funnel?"];
+      return ["Ask about projects","Ask about skills","Ask about awards"];
+    }
+
+    function addFollowUpChips(list){
+      chipsEl.innerHTML='';
+      [...list, ...SUGGESTED.slice(0,3)].forEach(text=>{
+        const c = el('button',{class:'chip', onClick:()=>{ q.value=text; ask.click(); }}, text);
+        chipsEl.appendChild(c);
+      });
+    }
+
+    // -------------------- Recommendations render --------------------
+    const recsEl = document.getElementById('recs');
+    const recsInput = document.getElementById('recsInput');
+    function parseRecs(text){
+      return text.split(/
++/).map(l=>l.trim()).filter(Boolean).slice(0,5).map(line=>{
+        const [namePart, whoPart, quotePart] = line.split('|').map(s=> (s||'').trim());
+        return { name: namePart||'Name', who: whoPart||'', quote: quotePart||'' };
+      });
+    }
+    function renderRecs(list){
+      recsEl.innerHTML = '';
+      if(!list.length){
+        const samples = [
+          {name:'(sample) VP Product', who:'Global SaaS', quote:'“Stalin blends data, UX, and delivery—he ships measurable outcomes.”'},
+          {name:'(sample) Director, IoT', who:'Ag‑Tech', quote:'“Turns telemetry into strategy. Clear roadmaps, crisp KPIs.”'}
+        ];
+        list = samples;
+      }
+      list.forEach(r=>{
+        const card = el('div', {class:'rec'},
+          el('h4', {}, r.name),
+          r.quote ? el('p', {}, r.quote) : el('p', {}, '“(Add your exact LinkedIn quote here.)”'),
+          el('div', {class:'who'}, r.who)
+        );
+        recsEl.appendChild(card);
+      });
+    }
+    if(recsInput){
+      recsInput.addEventListener('input', ()=> renderRecs(parseRecs(recsInput.value)));
+    }
+    renderRecs([]);
+
+    // Paste from clipboard to recommendations
+    const pasteBtn = document.getElementById('pasteRecsBtn');
+    if(pasteBtn && navigator.clipboard){
+      pasteBtn.addEventListener('click', async ()=>{
+        try{
+          const text = await navigator.clipboard.readText();
+          recsInput.value = text.trim();
+          renderRecs(parseRecs(recsInput.value));
+        }catch(e){
+          alert('Clipboard access was blocked by the browser. Please paste manually.');
+        }
+      });
+    }
+
+    // -------------------- Chat flow --------------------
+    function askAI(){
+      const s = q.value.trim(); if(!s) return; addMsg('me', s); q.value='';
+      const t = typing();
+      setTimeout(()=>{
+        const cls = classify(s);
+        const A = answerFor(cls, s);
+        replaceTyping(t, marked(A));
+        addFollowUpChips(followUpsFor(cls));
+      }, 450);
+    }
+
+    ask.addEventListener('click', askAI);
+    q.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ askAI(); }});
+
+    // Greeting
+    addMsg('ai', marked(`**Welcome! I’m Stalin’s AI portfolio assistant.**\nAsk me about roles, projects, metrics, awards—or tailor answers with the panel right. For example: “Tell me about a project you’re most proud of.”`));
+
+    // Render suggested chips initially
+    addFollowUpChips(["Tell me about a project you’re most proud of.","What roles are you targeting?","What skills set you apart?"]);
+
+    // -------------------- Minimal Markdown parser (bold, italics, code, lists, links) --------------------
+    function marked(md){
+      return md
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g,'<em>$1</em>')
+        .replace(/`([^`]+)`/g,'<code style="font-family:var(--mono); background:rgba(255,255,255,.08); padding:2px 4px; border-radius:6px">$1</code>')
+        .replace(/\n\n- (.*)/g, '<ul><li>$1</li></ul>')
+        .replace(/\[(.*?)\]\((.*?)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+        .replace(/\n/g,'<br/>');
+    }
+  </script>
+</body>
+</html>
